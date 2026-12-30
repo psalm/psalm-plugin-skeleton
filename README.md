@@ -20,20 +20,21 @@ A template for [Psalm](https://psalm.dev) plugins: a stub, a hook, a test for ea
     composer create-project weirdan/psalm-plugin-skeleton:dev-master psalm-plugin-clock
     ```
 
-2. In the new directory, run this with your own values on the right side of each line: package, repository on GitHub, namespace, author, email and description. It also removes this section, and turns on `.gitattributes`, which keeps the tests and other development files out of the package:
+2. In the new directory, run this with your own package, repository on GitHub and namespace on the right side of the lines. In the command, a namespace with three parts is written `Acme\1Clock\1PsalmPlugin`. The command also removes this section, and turns on `.gitattributes`, which keeps the tests and other development files out of the package:
 
     ```shell
-    find . -type f -not -path './.git/*' -not -path './vendor/*' -not -name composer.lock -exec sed -i.bak -E \
-      -e '/^<!-- template -->/,/^<!-- end of template -->/d' \
-      -e 's~weirdan/psalm-plugin-skeleton~acme/psalm-plugin-clock~g' \
-      -e 's~psalm/psalm-plugin-skeleton~acme/psalm-plugin-clock~g' \
-      -e 's~Weirdan(\\+)PsalmPluginSkeleton~Acme\1ClockPlugin~g' \
-      -e 's~Bruce Weirdan~Jane Doe~g' \
-      -e 's~weirdan@gmail.com~jane@example.com~g' \
-      -e 's~Template to create psalm-plugin projects from~Psalm plugin that finds reads of the system clock~g' \
-      -e 's~^# /~/~' {} +
-    find . -name '*.bak' -not -path './vendor/*' -delete
+    for file in composer.json psalm.xml.dist README.md src/Plugin.php src/Hooks/CurrentDateHandler.php tests/psalm/default/psalm.xml; do
+      sed -i.before-rename -E \
+        -e '/^<!-- template -->/,/^<!-- end of template -->/d' \
+        -e 's~weirdan/psalm-plugin-skeleton~acme/psalm-plugin-clock~g' \
+        -e 's~psalm/psalm-plugin-skeleton~acme/psalm-plugin-clock~g' \
+        -e 's~Weirdan(\\+)PsalmPluginSkeleton~Acme\1ClockPlugin~g' \
+        "$file" && rm "$file.before-rename"
+    done
+    sed -i.before-rename -E -e '/^# Commented out/d' -e 's~^# /~/~' .gitattributes && rm .gitattributes.before-rename
     ```
+
+    Then edit the author, email and description in `composer.json` by hand. In `LICENSE`, add your own copyright line and keep the existing one.
 
 3. Check that everything works:
 
@@ -44,7 +45,7 @@ A template for [Psalm](https://psalm.dev) plugins: a stub, a hook, a test for ea
 
 4. Write your first [stub](CONTRIBUTING.md#add-a-stub), [hook](CONTRIBUTING.md#add-a-hook) and [test](CONTRIBUTING.md#add-a-test). Then delete the example: `stubs/time.phpstub`, `src/Hooks/CurrentDateHandler.php` with its line in `src/Plugin.php`, both files in `tests/psalm/default/fixtures/`, and the example in this file.
 
-5. [Submit the package to Packagist](https://packagist.org/packages/submit) and publish your first release. After each merge, GitHub Actions updates a draft of the next one.
+5. [Submit the package to Packagist](https://packagist.org/packages/submit) and write your first release by hand. After that, each merge updates a draft of the next one.
 
 When the plugin has users, compare what it reports on real projects before and after each pull request: [psalm/ecosystem-diff](https://github.com/psalm/ecosystem-diff).
 

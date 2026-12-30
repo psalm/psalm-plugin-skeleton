@@ -1,3 +1,4 @@
+# Commented out in the template, else composer create-project would not deliver tests and CI. The renaming turns these lines on.
 # /.gitattributes export-ignore
 # /.github export-ignore
 # /.gitignore export-ignore
