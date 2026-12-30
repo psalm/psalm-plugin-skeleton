@@ -18,7 +18,8 @@ final class CurrentDateHandler implements AfterEveryFunctionCallAnalysisInterfac
     public static function afterEveryFunctionCallAnalysis(AfterEveryFunctionCallAnalysisEvent $event): void
     {
         $call = $event->getExpr();
-        if ($event->getFunctionId() !== 'date' || $call->isFirstClassCallable()) {
+        // the id is spelled as in the call, and PHP accepts DATE()
+        if (strtolower($event->getFunctionId()) !== 'date' || $call->isFirstClassCallable()) {
             return;
         }
 
