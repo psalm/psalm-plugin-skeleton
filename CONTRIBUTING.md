@@ -15,13 +15,13 @@ A stub says what a docblock can say. Every `stubs/*.phpstub` file is loaded:
 function time(): int {}
 ```
 
-Psalm writes the first version for a library that Composer installed:
+Psalm writes a first version from the source of a library that Composer installed. Name its directory, otherwise classes that your code does not use are missing:
 
 ```shell
-vendor/bin/psalm --generate-stubs=stubs/acme.phpstub
+vendor/bin/psalm --generate-stubs=generated.phpstub vendor/acme/library/src
 ```
 
-Keep only what you change. More: [stub files](https://psalm.dev/docs/running_psalm/plugins/authoring_plugins/#stub-files).
+The file has everything that Psalm read, not only that library. Copy what you change to `stubs/acme.phpstub`, then delete the file. More: [stub files](https://psalm.dev/docs/running_psalm/plugins/authoring_plugins/#stub-files).
 
 ## Add a hook
 
@@ -34,7 +34,7 @@ final class CurrentDateHandler implements AfterEveryFunctionCallAnalysisInterfac
 | To | Implement |
 |---|---|
 | report a function call | `AfterEveryFunctionCallAnalysisInterface` |
-| report any other code | `AfterExpressionAnalysisInterface`, `AfterClassLikeAnalysisInterface` |
+| report an expression, a statement or a class | `AfterExpressionAnalysisInterface`, `AfterStatementAnalysisInterface`, `AfterClassLikeAnalysisInterface` |
 | infer what a function returns | `FunctionReturnTypeProviderInterface` |
 | infer what a method returns | `MethodReturnTypeProviderInterface` |
 
@@ -83,4 +83,4 @@ Example: `fix(date): accept a call with unpacked arguments`
 3. Mark a change that users must act on with `!`: `feat!: drop support for PHP 8.2`.
 4. Write the description in the imperative mood, start it with a lowercase letter, and leave out the final period and the issue number. Reference the issue in the PR body (`Fixes #123`).
 
-A merge creates or updates the draft of the next release. `feat` and `!` raise the minor version, everything else the patch version. A maintainer checks the version and publishes it.
+Write the first release by hand: the notes of a draft are useful only after a published release. After that, a merge creates or updates the draft of the next one. `feat` and `!` raise the minor version, everything else the patch version. A maintainer checks the version and publishes it.

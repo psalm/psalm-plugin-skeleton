@@ -17,7 +17,8 @@ Only what the code does not show. How to add a stub, a hook or a test, and the f
 
 ## Traps
 
-- Stubs load in order, and the last one wins. A function that is declared again loses everything of the earlier declaration, taint annotations included. Copy that docblock first, then change it.
+- Stubs load in order. A function that is declared again loses everything of the earlier declaration, taint annotations included: the last one wins. Copy that docblock first, then change it.
+- A class that is declared again keeps the methods that the later stub leaves out. A method that it declares again takes the new signature.
 - Psalm ignores a stub file that does not exist.
 - One docblock tag per line. Psalm drops what follows the first tag:
 
