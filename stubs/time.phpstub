@@ -1,0 +1,8 @@
+<?php
+
+/**
+ * @deprecated It reads the system clock, use a Psr\Clock\ClockInterface
+ *
+ * @return positive-int
+ */
+function time(): int {}

@@ -14,31 +14,21 @@
         "source": "https://github.com/psalm/psalm-plugin-skeleton"
     },
     "require": {
-        "psalm/psalm-plugin-api": "^0.4 || ^0.5",
-        "vimeo/psalm": "^7 || dev-master"
+        "php": ">=8.2",
+        "psalm/psalm-plugin-api": "^0.5.9",
+        "vimeo/psalm": "^7.54"
     },
     "require-dev": {
-        "codeception/codeception": "^5.0",
-        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0",
-        "psalm/plugin-phpunit": "^0.21.0",
-        "squizlabs/php_codesniffer": "^3.3",
-        "weirdan/codeception-psalm-module": "^0.14.1",
-        "weirdan/prophecy-shim": "^2.0"
+        "friendsofphp/php-cs-fixer": "^3.88",
+        "psalm/tester": "^0.2"
     },
     "autoload": {
         "psr-4": {
-            "Weirdan\\PsalmPluginSkeleton\\": [
-                "."
-            ]
+            "Weirdan\\PsalmPluginSkeleton\\": "src/"
         }
     },
-    "autoload-dev": {
-        "psr-4": {
-            "Weirdan\\PsalmPluginSkeleton\\Tests\\": [
-                "tests/_support",
-                "tests"
-            ]
-        }
+    "config": {
+        "sort-packages": true
     },
     "extra": {
         "psalm": {
@@ -46,16 +36,15 @@
         }
     },
     "scripts": {
-        "acceptance-tests": "codecept build && codecept --ansi run acceptance",
-        "analyze": "codecept build && psalm",
+        "analyze": "psalm",
         "check": [
-            "@analyze",
             "@cs-check",
-            "@unit-tests",
-            "@acceptance-tests"
+            "@test",
+            "@analyze"
         ],
-        "cs-check": "phpcs",
-        "cs-fix": "phpcbf",
-        "unit-tests": "phpunit --colors=always"
+        "cs-check": "php-cs-fixer check --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "test": "@test:psalm",
+        "test:psalm": "psalm-tester run"
     }
 }
