@@ -1,0 +1,14 @@
+<?php
+
+namespace Acme\Library;
+
+final class Database
+{
+    /**
+     * A method that a stub declares can lose the types of the library, so this repeats the @return tag.
+     *
+     * @psalm-taint-sink sql $sql
+     * @return list<array<string, scalar|null>>
+     */
+    public function query(string $sql): array {}
+}

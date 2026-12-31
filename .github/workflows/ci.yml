@@ -1,14 +1,36 @@
-name: build
+name: CI
 
-on: [push, pull_request]
+on:
+  pull_request: null
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: '0 4 * * 6' # every Saturday: a new Psalm may report something new
+
+permissions:
+  contents: read
 
 jobs:
-  tests:
+  check:
+    name: PHP ${{ matrix.php }}, ${{ matrix.dependencies }} dependencies
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The plugin works with the oldest PHP and Psalm that composer.json allows ...
+          - { php: '8.2', dependencies: lowest, command: test }
+          # ... and with the newest, where Psalm also analyzes the code of the plugin.
+          - { php: '8.6', dependencies: highest, command: check }
     steps:
       - uses: actions/checkout@v7
+
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.1
-      - uses: ramsey/composer-install@v4
-      - run: composer check
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
+
+      # The same command as on your machine. Another CI service needs only these two lines.
+      - run: composer ${{ matrix.command }}

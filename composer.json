@@ -1,6 +1,6 @@
 {
     "name": "weirdan/psalm-plugin-skeleton",
-    "description": "Template to create psalm-plugin projects from",
+    "description": "A template for Psalm plugins",
     "license": "MIT",
     "type": "psalm-plugin",
     "authors": [
@@ -14,31 +14,26 @@
         "source": "https://github.com/psalm/psalm-plugin-skeleton"
     },
     "require": {
-        "psalm/psalm-plugin-api": "^0.4 || ^0.5",
-        "vimeo/psalm": "^7 || dev-master"
+        "php": "^8.2",
+        "ext-simplexml": "*",
+        "psalm/psalm-plugin-api": "^0.5.9",
+        "vimeo/psalm": "^7.54"
     },
     "require-dev": {
-        "codeception/codeception": "^5.0",
-        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0",
-        "psalm/plugin-phpunit": "^0.21.0",
-        "squizlabs/php_codesniffer": "^3.3",
-        "weirdan/codeception-psalm-module": "^0.14.1",
-        "weirdan/prophecy-shim": "^2.0"
+        "psalm/tester": "^0.2"
     },
     "autoload": {
         "psr-4": {
-            "Weirdan\\PsalmPluginSkeleton\\": [
-                "."
-            ]
+            "Weirdan\\PsalmPluginSkeleton\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Weirdan\\PsalmPluginSkeleton\\Tests\\": [
-                "tests/_support",
-                "tests"
-            ]
+            "Acme\\Library\\": "tests/library/"
         }
+    },
+    "config": {
+        "sort-packages": true
     },
     "extra": {
         "psalm": {
@@ -46,16 +41,17 @@
         }
     },
     "scripts": {
-        "acceptance-tests": "codecept build && codecept --ansi run acceptance",
-        "analyze": "codecept build && psalm",
+        "post-create-project-cmd": "@php bin/init.php",
+        "analyze": "psalm --no-progress",
         "check": [
             "@analyze",
-            "@cs-check",
-            "@unit-tests",
-            "@acceptance-tests"
+            "@test"
         ],
-        "cs-check": "phpcs",
-        "cs-fix": "phpcbf",
-        "unit-tests": "phpunit --colors=always"
+        "test": "psalm-tester run"
+    },
+    "scripts-descriptions": {
+        "analyze": "Analyze the code of the plugin with Psalm.",
+        "check": "Everything CI runs.",
+        "test": "Run the fixtures in tests/psalm against the plugin."
     }
 }

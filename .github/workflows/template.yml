@@ -1,0 +1,73 @@
+name: Template
+
+# Only for psalm/psalm-plugin-skeleton itself: bin/init.php deletes this file, and a copy skips the jobs until then.
+
+on:
+  pull_request: null
+  push:
+    branches: [master]
+  schedule:
+    - cron: '0 4 * * 6'
+  workflow_dispatch: null
+
+permissions:
+  contents: read
+
+jobs:
+  init:
+    name: A new plugin passes its checks
+    if: github.repository == 'psalm/psalm-plugin-skeleton'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+
+      - name: Make a plugin from a copy
+        run: |
+          cp -R . "$RUNNER_TEMP/plugin"
+          cd "$RUNNER_TEMP/plugin"
+          composer config description 'My own description'
+          php bin/init.php acme/psalm-plugin-foo 'Acme\Psalm\FooPlugin'
+          grep '"description": "My own description"' composer.json
+
+      - name: No old name is left
+        run: |
+          cd "$RUNNER_TEMP/plugin"
+          if grep -rniE 'weirdan|PsalmPluginSkeleton' . --exclude-dir=.git --exclude=LICENSE; then exit 1; fi
+
+      - name: Check the plugin
+        run: |
+          cd "$RUNNER_TEMP/plugin"
+          composer update --no-interaction --no-progress
+          composer check
+
+      - name: A template with an own README is refused and not changed
+        run: |
+          cp -R . "$RUNNER_TEMP/changed"
+          cd "$RUNNER_TEMP/changed"
+          echo '# My plugin' > README.md
+          cp -R . "$RUNNER_TEMP/before"
+          if php bin/init.php acme/psalm-plugin-foo; then exit 1; fi
+          diff -r . "$RUNNER_TEMP/before"
+
+  outdated:
+    name: composer.json allows the newest Psalm
+    if: github.repository == 'psalm/psalm-plugin-skeleton' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress
+
+      # Composer installs an old Psalm without a word when a constraint, such as that of psalm/psalm-plugin-api, holds
+      # back the new one. This turns red instead.
+      - run: composer outdated --direct --strict

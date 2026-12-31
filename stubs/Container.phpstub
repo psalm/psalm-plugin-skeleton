@@ -1,0 +1,14 @@
+<?php
+
+namespace Acme\Library;
+
+// A stub declares only what it changes: the rest of the class stays as the library has it.
+class Container
+{
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    public function make(string $class): object {}
+}
