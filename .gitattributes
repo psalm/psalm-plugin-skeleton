@@ -1,10 +1,9 @@
-# Commented out in the template, else composer create-project would not deliver tests and CI. The renaming turns these lines on.
+# What users of the plugin do not need in vendor/.
+# template: commented out, since `composer create-project` would lose these files. bin/init.php turns the lines on.
+# /.editorconfig export-ignore
 # /.gitattributes export-ignore
 # /.github export-ignore
 # /.gitignore export-ignore
-# /.php-cs-fixer.php export-ignore
 # /AGENTS.md export-ignore
-# /CONTRIBUTING.md export-ignore
-# /README.md export-ignore
-# /psalm.xml.dist export-ignore
+# /psalm.xml export-ignore
 # /tests export-ignore

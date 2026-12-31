@@ -41,6 +41,7 @@
         }
     },
     "scripts": {
+        "post-create-project-cmd": "@php bin/init.php",
         "analyze": "psalm --no-progress",
         "check": [
             "@analyze",
