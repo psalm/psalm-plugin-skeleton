@@ -5,7 +5,7 @@ namespace Acme\Library;
 final class Database
 {
     /**
-     * The docblock replaces the one of the library, so it repeats the @return tag.
+     * A method that a stub declares loses the types of the library, so this repeats the @return tag.
      *
      * @psalm-taint-sink sql $sql
      * @return list<array<string, scalar|null>>

@@ -72,17 +72,17 @@ namespace Pimple;
 
 class Container
 {
-    /** @return list<string> */
+    /** @return list<array-key> */
     public function keys() {}
 }
 ```
 
-The class keeps what the stub leaves out. The docblock of a method replaces the one of the library, so copy the tags that are still right.
+The class keeps what the stub leaves out. A method that you declare loses its `@param` and `@return` types, so copy those that are still right. And read the code of the library: PHP turns the id `'7'` into an int, so `list<string>` would be wrong here.
 
 **2. Write a test.** Put a `?` where you want to see what Psalm says. Here `tests/psalm/default/fixtures/Keys.php`:
 
 ```php
-<?php // Container::keys() returns a list of strings
+<?php // Container::keys() returns the ids as a list
 
 declare(strict_types=1);
 
@@ -110,7 +110,8 @@ Now remove the stub for a moment and see the test fail. A test that passes witho
 **4. Delete the example.**
 
 ```shell
-rm -r src/Hooks/ContainerGetReturnTypeProvider.php src/Issues tests/library
+rm -r tests/library
+rm src/Hooks/ContainerGetReturnTypeProvider.php src/Issues/UnknownService.php
 rm stubs/Container.phpstub stubs/Database.phpstub tests/psalm/default/fixtures/{Stub,Hook,Taint}.php
 ```
 
@@ -147,48 +148,49 @@ Set `"license": "proprietary"`. An application finds the repository without Pack
 
 ### Rules for one application
 
-Put the plugin class into the application, where Composer can autoload it, and name it in `psalm.xml`:
-
-```xml
-<plugins>
-    <pluginClass class="App\Psalm\Plugin"/>
-</plugins>
-```
-
-Use hooks there and no stubs: Psalm prefers the code that it analyzes to a stub of it.
+Put the plugin class into the application, where Composer can autoload it, and name it in `psalm.xml`: `<plugins><pluginClass class="App\Psalm\Plugin"/></plugins>`. Use hooks there and no stubs: Psalm prefers the code that it analyzes to a stub of it.
 
 ### A library that ships its plugin
 
-Copy `src/Plugin.php`, `stubs/` and `tests/psalm/` into the library. Correct the namespace in the first, and its path to `stubs/`: when that is wrong, Psalm says nothing. Then add this to `composer.json`:
+Here the library is `acme/config`, with `"Acme\\Config\\": "src/"`, in the directory `../config`. Start a plugin with the namespace that it will have in the library, and [delete the example](#make-it-yours):
 
-```json
-"require-dev": {
-    "psalm/tester": "^0.2",
-    "vimeo/psalm": "^7.54"
-},
-"conflict": {
-    "psalm/psalm-plugin-api": "<0.5.9 || >=0.6"
-},
-"extra": {
-    "psalm": { "pluginClass": "Acme\\Library\\Psalm\\Plugin" }
-}
+```shell
+php bin/init.php acme/config-plugin 'Acme\Config\Psalm'
 ```
 
-`type` stays `library`, and users without Psalm do not have to install it. Users with Psalm run `psalm-plugin enable` once.
+Then copy it into the library:
+
+```shell
+cd ../config
+mkdir -p src/Psalm tests
+cp ../psalm-plugin-foo/src/Plugin.php src/Psalm/
+cp -R ../psalm-plugin-foo/stubs .
+cp -R ../psalm-plugin-foo/tests/psalm tests/
+```
+
+In `src/Psalm/Plugin.php`, change `/../stubs/` to `/../../stubs/`. With a wrong path no stub is loaded, and Psalm says nothing. Add this to `composer.json`:
+
+```json
+"require-dev": { "psalm/tester": "^0.2", "vimeo/psalm": "^7.54" },
+"conflict": { "psalm/psalm-plugin-api": "<0.5.9 || >=0.6" },
+"extra": { "psalm": { "pluginClass": "Acme\\Config\\Psalm\\Plugin" } }
+```
+
+After `composer update`, write a stub and a fixture there, and run them with `vendor/bin/psalm-tester run`. `type` stays `library`, and users without Psalm do not have to install it. Users with Psalm run `psalm-plugin enable` once. Psalm 6 does not know `psalm/psalm-plugin-api`, so `conflict` does not stop it: name the Psalm that you support in the README of the library.
 
 ## Traps
 
 Stubs:
 
-- Psalm ignores a stub file that does not exist.
+- `addStubFile()` ignores a file that does not exist. A missing file in `<stubs>` of `psalm.xml` is an error.
 - One docblock tag per line. In `/** @return int @deprecated */`, Psalm drops `@deprecated`.
-- A function that is declared again loses all of the earlier declaration, taint annotations included. Copy them.
-- [`@psalm-stub-override`](https://psalm.dev/docs/annotating_code/supported_annotations/#psalm-stub-override) finds stubs of classes that are gone. But Psalm crashes for users who do not have the class, so use it only if your plugin requires the library.
+- A function that is declared again loses the docblock of the earlier declaration, taint annotations included. Copy it. A method keeps its taint sinks, for parameters with the same name.
+- [`@psalm-stub-override`](https://psalm.dev/docs/annotating_code/supported_annotations/#psalm-stub-override) finds stubs of classes that are gone. But Psalm crashes if it has not read the class before the stubs, also when the library is installed and the project does not use the class. Use it only if your plugin requires the library, and pass the class to `queueClassLikeForScanning()`.
 
 Hooks:
 
 - `registerHooksFromClass()` wants a class that is loaded. This is why `Plugin.php` calls `class_exists()`.
-- `null` means "I do not know". Any other answer replaces what Psalm knows.
+- In a provider, `null` means "I do not know". Any other answer replaces what Psalm knows.
 - `UndefinedClass` for a class that exists: only your plugin names it. Pass it to `queueClassLikeForScanning()`.
 - Write the class names of the library as strings, if the plugin has to load without it.
 - Several processes analyze the files. A static property that you set in `Plugin::__invoke()` reaches all of them. What a hook collects during the analysis stays in its process.
@@ -218,17 +220,19 @@ All hooks: [Psalm API](https://psalm.dev/docs/running_psalm/plugins/authoring_pl
 `Plugin.php` loads `stubs/*.phpstub`. Put what fits only some versions into a directory, and add to `__invoke()`:
 
 ```php
-if (InstalledVersions::satisfies(new VersionParser(), 'pimple/pimple', '^3.5')) {
-    $registration->addStubFile(__DIR__ . '/../stubs/3.5/Container.phpstub');
+if (InstalledVersions::isInstalled('acme/library')
+    && InstalledVersions::satisfies(new VersionParser(), 'acme/library', '^2.0')
+) {
+    $registration->addStubFile(__DIR__ . '/../stubs/2.x/Container.phpstub');
 }
 ```
 
-The classes are `Composer\InstalledVersions` and `Composer\Semver\VersionParser`; add `composer/semver` to `require`. If the library can be missing, ask `InstalledVersions::isInstalled()` first. A fixture for these versions starts with:
+The classes are `Composer\InstalledVersions` and `Composer\Semver\VersionParser`; add `composer/semver` to `require`. A fixture for these versions starts with:
 
 ```php
-<?php // Container::keys() since 3.5
+<?php // What only version 2 has
 
-// psalm-tester: requires pimple/pimple ^3.5
+// psalm-tester: requires acme/library ^2.0
 ```
 
 ## Release
