@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<psalm
+    errorLevel="1"
+    findUnusedCode="true"
+    findUnusedPsalmSuppress="true"
+    loadLibraryPlugins="false"
+    xmlns="https://getpsalm.org/schema/config"
+>
+    <projectFiles>
+        <directory name="src"/>
+    </projectFiles>
+</psalm>

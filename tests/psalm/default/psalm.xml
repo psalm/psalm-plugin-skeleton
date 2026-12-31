@@ -6,14 +6,15 @@
     loadLibraryPlugins="false"
     xmlns="https://getpsalm.org/schema/config"
 >
+    <plugins>
+        <pluginClass class="Weirdan\PsalmPluginSkeleton\Plugin">
+            <service id="mailer" class="Acme\Library\Mailer"/>
+        </pluginClass>
+    </plugins>
     <projectFiles>
         <directory name="fixtures"/>
         <ignoreFiles>
             <directory name="../../../vendor"/>
         </ignoreFiles>
     </projectFiles>
-
-    <plugins>
-        <pluginClass class="Weirdan\PsalmPluginSkeleton\Plugin"/>
-    </plugins>
 </psalm>

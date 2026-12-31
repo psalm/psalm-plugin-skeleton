@@ -1,6 +1,6 @@
 {
     "name": "weirdan/psalm-plugin-skeleton",
-    "description": "Template to create psalm-plugin projects from",
+    "description": "A template for Psalm plugins",
     "license": "MIT",
     "type": "psalm-plugin",
     "authors": [
@@ -14,7 +14,8 @@
         "source": "https://github.com/psalm/psalm-plugin-skeleton"
     },
     "require": {
-        "php": ">=8.2",
+        "php": "^8.2",
+        "ext-simplexml": "*",
         "psalm/psalm-plugin-api": "^0.5.9",
         "vimeo/psalm": "^7.54"
     },
@@ -24,6 +25,11 @@
     "autoload": {
         "psr-4": {
             "Weirdan\\PsalmPluginSkeleton\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Acme\\Library\\": "tests/library/"
         }
     },
     "config": {
