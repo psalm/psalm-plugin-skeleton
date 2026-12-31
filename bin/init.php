@@ -13,14 +13,30 @@ declare(strict_types=1);
 
 const OLD_PACKAGE = 'weirdan/psalm-plugin-skeleton';
 const OLD_NAMESPACE = 'Weirdan\PsalmPluginSkeleton';
+const GUIDE_TITLE = '# Psalm plugin skeleton';
 const USAGE = "Usage: php bin/init.php vendor/name ['Vendor\\Namespace']\n";
 
-// Stop at the first file that cannot be written. This script is deleted last, so it can run again then.
+// Stop at the first file that cannot be written. Some are renamed by then, so start again with a fresh copy.
 set_error_handler(static fn(int $level, string $message): never => throw new ErrorException($message, 0, $level));
 
 function reject(string $what, string $input): never
 {
     fwrite(STDERR, "$what: $input\nNothing was changed. " . USAGE);
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+$composer = json_decode((string) file_get_contents("$root/composer.json"), flags: JSON_THROW_ON_ERROR);
+$change = match (true) {
+    ($composer->name ?? null) !== OLD_PACKAGE => 'composer.json has another name',
+    !is_file("$root/README.plugin.md") => 'README.plugin.md is missing',
+    !is_file("$root/README.md"),
+    !str_starts_with((string) file_get_contents("$root/README.md"), GUIDE_TITLE) => 'README.md is not the guide',
+    default => null,
+};
+if ($change !== null) {
+    fwrite(STDERR, "This is no longer the untouched template: $change. Nothing was changed.\n"
+        . "Run this script in a fresh copy and move your files there, or rename by hand and delete bin/init.php.\n");
     exit(1);
 }
 
@@ -48,7 +64,6 @@ if (preg_match('~^[a-z_][a-z0-9_]*(\\\\[a-z_][a-z0-9_]*)*$~Di', $namespace) !== 
     reject('Not a namespace, Vendor\Namespace', $namespace);
 }
 
-$root = dirname(__DIR__);
 $replacements = [
     OLD_PACKAGE => $package,
     OLD_NAMESPACE => $namespace,
@@ -59,7 +74,7 @@ $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
     static fn(SplFileInfo $file): bool => !in_array($file->getFilename(), ['vendor', '.git'], true),
 ));
 foreach ($files as $path => $file) {
-    if (!$file->isFile() || $path === __FILE__) {
+    if (!$file->isFile() || $file->isLink() || $path === __FILE__) {
         continue;
     }
 
