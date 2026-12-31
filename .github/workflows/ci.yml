@@ -1,66 +1,36 @@
 name: CI
 
 on:
+  pull_request: null
   push:
     branches: [main, master]
-  pull_request:
   schedule:
-    - cron: '0 4 * * 6' # Every Saturday at 4am, a new Psalm may report something new
-  workflow_dispatch:
+    - cron: '0 4 * * 6' # every Saturday: a new Psalm may report something new
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its running jobs; other runs get a unique group.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
-
 jobs:
-  psalm:
-    name: Static analysis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          coverage: none
-      - uses: ramsey/composer-install@v4
-      - run: vendor/bin/psalm --output-format=github
-
-  code-style:
-    name: Code style
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          coverage: none
-      - uses: ramsey/composer-install@v4
-      - run: composer cs-check
-
-  tests:
-    name: Tests on PHP ${{ matrix.php }}, ${{ matrix.dependencies }} dependencies
+  check:
+    name: PHP ${{ matrix.php }}, ${{ matrix.dependencies }} dependencies
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
-        dependencies: [highest]
         include:
-          - php: '8.2'
-            dependencies: lowest
+          # The plugin works with the oldest PHP and Psalm that composer.json allows ...
+          - { php: '8.2', dependencies: lowest, command: test }
+          # ... and with the newest, where Psalm also analyzes the code of the plugin.
+          - { php: '8.6', dependencies: highest, command: check }
     steps:
       - uses: actions/checkout@v7
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-      - uses: ramsey/composer-install@v4
-        with:
-          dependency-versions: ${{ matrix.dependencies }}
-      - name: Show Psalm version
-        run: vendor/bin/psalm --version
-      - run: composer test
+
+      - run: composer update --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
+
+      # The same command as on your machine. Another CI service needs only these two lines.
+      - run: composer ${{ matrix.command }}

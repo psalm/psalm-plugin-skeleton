@@ -19,7 +19,6 @@
         "vimeo/psalm": "^7.54"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.88",
         "psalm/tester": "^0.2"
     },
     "autoload": {
@@ -36,15 +35,16 @@
         }
     },
     "scripts": {
-        "analyze": "psalm",
+        "analyze": "psalm --no-progress",
         "check": [
-            "@cs-check",
-            "@test",
-            "@analyze"
+            "@analyze",
+            "@test"
         ],
-        "cs-check": "php-cs-fixer check --diff",
-        "cs-fix": "php-cs-fixer fix",
-        "test": "@test:psalm",
-        "test:psalm": "psalm-tester run"
+        "test": "psalm-tester run"
+    },
+    "scripts-descriptions": {
+        "analyze": "Analyze the code of the plugin with Psalm.",
+        "check": "Everything CI runs.",
+        "test": "Run the fixtures in tests/psalm against the plugin."
     }
 }
