@@ -30,7 +30,9 @@ jobs:
         run: |
           cp -R . "$RUNNER_TEMP/plugin"
           cd "$RUNNER_TEMP/plugin"
+          composer config description 'My own description'
           php bin/init.php acme/psalm-plugin-foo 'Acme\Psalm\FooPlugin'
+          grep '"description": "My own description"' composer.json
 
       - name: No old name is left
         run: |

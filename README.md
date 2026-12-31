@@ -77,7 +77,7 @@ class Container
 }
 ```
 
-The class keeps what the stub leaves out. A method that you declare loses its `@param` and `@return` types, so copy those that are still right. And read the code of the library: PHP turns the id `'7'` into an int, so `list<string>` would be wrong here.
+The class keeps what the stub leaves out. A method that you declare can lose its `@param` and `@return` types, so copy those that are still right. And read the code of the library: PHP turns the id `'7'` into an int, so `list<string>` would be wrong here.
 
 **2. Write a test.** Put a `?` where you want to see what Psalm says. Here `tests/psalm/default/fixtures/Keys.php`:
 

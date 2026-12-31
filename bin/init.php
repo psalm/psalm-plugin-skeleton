@@ -82,8 +82,24 @@ foreach ($files as $path => $file) {
     $new = strtr($old, $replacements);
     if ($path === $root . DIRECTORY_SEPARATOR . 'composer.json') {
         $composer = json_decode($new, flags: JSON_THROW_ON_ERROR);
-        unset($composer->authors, $composer->support, $composer->scripts->{'post-create-project-cmd'});
-        $composer->description = 'A Psalm plugin for ...';
+        unset($composer->scripts->{'post-create-project-cmd'});
+        // Only what is still that of the template: you may have filled in your own already.
+        if (($composer->description ?? null) === 'A template for Psalm plugins') {
+            $composer->description = 'A Psalm plugin for ...';
+        }
+        $composer->authors = array_values(array_filter(
+            $composer->authors ?? [],
+            static fn(object $author): bool => ($author->email ?? null) !== 'weirdan@gmail.com',
+        ));
+        $composer->support = array_filter(
+            (array) ($composer->support ?? []),
+            static fn(string $url): bool => !str_contains($url, 'github.com/psalm/psalm-plugin-skeleton'),
+        );
+        foreach (['authors', 'support'] as $key) {
+            if ($composer->$key === []) {
+                unset($composer->$key);
+            }
+        }
         $new = json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
     }
     if ($path === $root . DIRECTORY_SEPARATOR . '.gitattributes') {
