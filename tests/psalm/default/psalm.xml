@@ -7,7 +7,7 @@
     xmlns="https://getpsalm.org/schema/config"
 >
     <plugins>
-        <pluginClass class="Weirdan\PsalmPluginSkeleton\Plugin">
+        <pluginClass class="Psalm\PluginSkeleton\Plugin">
             <service id="mailer" class="Acme\Library\Mailer"/>
         </pluginClass>
     </plugins>

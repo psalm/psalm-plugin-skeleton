@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Weirdan\PsalmPluginSkeleton\Hooks;
+namespace Psalm\PluginSkeleton\Hooks;
 
 use Override;
 use Psalm\CodeLocation;
@@ -10,10 +10,10 @@ use Psalm\IssueBuffer;
 use Psalm\Plugin\EventHandler\Event\MethodReturnTypeProviderEvent;
 use Psalm\Plugin\EventHandler\MethodReturnTypeProviderInterface;
 use Psalm\PluginRegistrationSocket;
+use Psalm\PluginSkeleton\Issues\UnknownService;
 use Psalm\Type\Atomic\TNamedObject;
 use Psalm\Type\Union;
 use SimpleXMLElement;
-use Weirdan\PsalmPluginSkeleton\Issues\UnknownService;
 
 /**
  * `$container->get('mailer')` returns the class that psalm.xml configures for the id `mailer`.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Weirdan\PsalmPluginSkeleton\Issues;
+namespace Psalm\PluginSkeleton\Issues;
 
 use Psalm\Issue\PluginIssue;
 

@@ -18,7 +18,7 @@ Take the first line that fits:
 You need Composer, PHP 8.2 or newer, and Linux, macOS or WSL (the tests do not run on Windows itself).
 
 ```shell
-composer create-project weirdan/psalm-plugin-skeleton:dev-master psalm-plugin-foo
+composer create-project psalm/plugin-skeleton:dev-master psalm-plugin-foo
 cd psalm-plugin-foo
 composer update
 composer check
@@ -195,7 +195,7 @@ Hooks:
 - Write the class names of the library as strings, if the plugin has to load without it.
 - Several processes analyze the files. A static property that you set in `Plugin::__invoke()` reaches all of them. What a hook collects during the analysis stays in its process.
 - If the plugin reads a file of the project, name it in [`getFileReads()`](https://psalm.dev/docs/running_psalm/plugins/authoring_plugins/#declaring-the-files-your-plugin-reads). Else users see old results.
-- `Psalm\Internal` changes without notice. `composer check` reports it.
+- `Psalm\Internal` changes without notice. `composer check` reports it, but not in a namespace that starts with `Psalm\`.
 
 Tests:
 
