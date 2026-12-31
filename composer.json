@@ -1,5 +1,5 @@
 {
-    "name": "weirdan/psalm-plugin-skeleton",
+    "name": "psalm/plugin-skeleton",
     "description": "A template for Psalm plugins",
     "license": "MIT",
     "type": "psalm-plugin",
@@ -24,7 +24,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Weirdan\\PsalmPluginSkeleton\\": "src/"
+            "Psalm\\PluginSkeleton\\": "src/"
         }
     },
     "autoload-dev": {
@@ -37,7 +37,7 @@
     },
     "extra": {
         "psalm": {
-            "pluginClass": "Weirdan\\PsalmPluginSkeleton\\Plugin"
+            "pluginClass": "Psalm\\PluginSkeleton\\Plugin"
         }
     },
     "scripts": {

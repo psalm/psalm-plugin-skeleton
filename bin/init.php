@@ -11,8 +11,8 @@
 
 declare(strict_types=1);
 
-const OLD_PACKAGE = 'weirdan/psalm-plugin-skeleton';
-const OLD_NAMESPACE = 'Weirdan\PsalmPluginSkeleton';
+const OLD_PACKAGE = 'psalm/plugin-skeleton';
+const OLD_NAMESPACE = 'Psalm\PluginSkeleton';
 const GUIDE_TITLE = '# Psalm plugin skeleton';
 const USAGE = "Usage: php bin/init.php vendor/name ['Vendor\\Namespace']\n";
 

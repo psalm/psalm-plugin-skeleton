@@ -37,7 +37,7 @@ jobs:
       - name: No old name is left
         run: |
           cd "$RUNNER_TEMP/plugin"
-          if grep -rniE 'weirdan|PsalmPluginSkeleton' . --exclude-dir=.git --exclude=LICENSE; then exit 1; fi
+          if grep -rniE 'weirdan|psalm/plugin-skeleton|PluginSkeleton' . --exclude-dir=.git --exclude=LICENSE; then exit 1; fi
 
       - name: Check the plugin
         run: |

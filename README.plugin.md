@@ -1,12 +1,12 @@
-# weirdan/psalm-plugin-skeleton
+# psalm/plugin-skeleton
 
 A [Psalm](https://psalm.dev) plugin for ... <!-- name the library, and say in one sentence what Psalm finds or knows with it -->
 
 ## Installation
 
 ```shell
-composer require --dev weirdan/psalm-plugin-skeleton
-vendor/bin/psalm-plugin enable weirdan/psalm-plugin-skeleton
+composer require --dev psalm/plugin-skeleton
+vendor/bin/psalm-plugin enable psalm/plugin-skeleton
 ```
 
 ## Configuration
@@ -14,7 +14,7 @@ vendor/bin/psalm-plugin enable weirdan/psalm-plugin-skeleton
 Options go inside the element that `psalm-plugin enable` added to `psalm.xml`:
 
 ```xml
-<pluginClass class="Weirdan\PsalmPluginSkeleton\Plugin">
+<pluginClass class="Psalm\PluginSkeleton\Plugin">
     <!-- the options of the plugin; delete this section when it has none -->
 </pluginClass>
 ```
