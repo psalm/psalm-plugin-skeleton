@@ -1,6 +1,6 @@
 name: Template
 
-# Only for psalm/psalm-plugin-skeleton itself. bin/init.php deletes this file.
+# Only for psalm/psalm-plugin-skeleton itself: bin/init.php deletes this file, and a copy skips the jobs until then.
 
 on:
   pull_request: null
@@ -16,6 +16,7 @@ permissions:
 jobs:
   init:
     name: A new plugin passes its checks
+    if: github.repository == 'psalm/psalm-plugin-skeleton'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,9 +43,18 @@ jobs:
           composer update --no-interaction --no-progress
           composer check
 
+      - name: A template with an own README is refused and not changed
+        run: |
+          cp -R . "$RUNNER_TEMP/changed"
+          cd "$RUNNER_TEMP/changed"
+          echo '# My plugin' > README.md
+          cp -R . "$RUNNER_TEMP/before"
+          if php bin/init.php acme/psalm-plugin-foo; then exit 1; fi
+          diff -r . "$RUNNER_TEMP/before"
+
   outdated:
     name: composer.json allows the newest Psalm
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.repository == 'psalm/psalm-plugin-skeleton' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
